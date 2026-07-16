@@ -30,21 +30,21 @@ A single-file iPhone-friendly packing app. All data is stored locally on the pho
 
 ## Using the app
 
-- **Master List tab** — your library of every item you might ever pack. Add items one at a time, or tap **Batch add** to paste many at once (one per line; optional `, 5` or ` x5` for quantity).
-- **+ Trip** — create a trip. You'll get four bag sections per trip; rename each by tapping its title.
-- **+ From master** — inside a trip, pick which master items go in this trip and which bag they belong to. This **does not** delete from the master list.
-- **Quick add item** — for trip-only items not worth saving to master.
-- **Move ⇄** — move an item between bags inside a trip.
-- **Checkboxes** — check items off as you pack them.
+- **Master tab** — your library of every item you might ever pack. Type in the add row at the bottom (Enter adds and keeps the keyboard up), or tap **Batch add** to paste many at once (one per line; optional `, 5` or ` x5` for quantity). Tap an item to edit it.
+- **+ New list** — create a packing list for a trip. Rename it any time by tapping its title; delete it with **Delete list** (an Undo button appears for a few seconds).
+- **Everything starts in Unpacked** — items you add (typed directly, or pulled in via **+ From master**) land in the **Unpacked** section first. Nothing is assigned to a bag up front.
+- **Packing** — tap an item's circle: a bag picker slides up and the item moves into that bag. Unchecking sends it back to Unpacked (it remembers its bag, so re-checking is one tap). **⇄** moves an item between bags.
+- **Bags** — each list starts with *Carry-on* and *Checked bag*. Tap a bag's title to rename it, **+ Add bag** for more, **✕** to delete one (its items return to Unpacked — nothing is lost, and there's an Undo).
+- **Unpack all** — resets the list for the return journey.
 
 ## Backup / restore (transferring between phones)
 
-- **Backup** (toolbar) → downloads `pack-backup-YYYY-MM-DD.json`. AirDrop, email, or save to iCloud Drive.
-- On the new phone, open the app and tap **Restore**, then pick that JSON file. It replaces all data on the new device.
+- Tap **⋯** (top right) → **Export backup (.json)** → downloads `pack-backup-YYYY-MM-DD.json`. AirDrop, email, or save to iCloud Drive.
+- On the new phone, open the app, tap **⋯** → **Import backup (.json)**, then pick that JSON file. It replaces all data on the new device.
 
 ## Excel export
 
-- Toolbar → **Excel** → downloads `pack-YYYY-MM-DD.xlsx` with one sheet for the master list and one sheet per trip (grouped by bag, with a packed column).
+- **⋯** → **Export to Excel (.xlsx)** → downloads `pack-YYYY-MM-DD.xlsx` with one sheet for the master list and one sheet per trip (Unpacked section plus one section per bag, with a packed column).
 - Requires internet on first use (the Excel library loads from a CDN). After that, iOS Safari usually caches it.
 
 ## Privacy
