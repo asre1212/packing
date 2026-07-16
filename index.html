@@ -6,7 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Pack" />
-<meta name="theme-color" content="#ffffff" />
+<meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon.png" />
 <link rel="icon" href="icon.png" />
@@ -14,18 +15,40 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root {
-    --bg: #fafaf9;
+    --bg: #f7f6f2;
     --surface: #ffffff;
-    --surface-2: #f4f4f2;
-    --border: #e7e5e0;
-    --text: #1c1c1a;
-    --text-muted: #7a7973;
-    --accent: #2f6f5e;
-    --accent-soft: #e6f0ec;
-    --danger: #b3261e;
-    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.04);
-    --radius: 14px;
-    --radius-sm: 10px;
+    --surface-2: #f1efe9;
+    --surface-3: #e9e7df;
+    --border: #e4e1d8;
+    --text: #23221e;
+    --text-muted: #85837a;
+    --accent: #0d9488;
+    --accent-deep: #0f766e;
+    --accent-soft: #d8efec;
+    --accent-text: #0b6d64;
+    --danger: #d3372c;
+    --danger-soft: #fbeae8;
+    --shadow: 0 1px 2px rgba(35,34,30,0.05), 0 6px 20px rgba(35,34,30,0.06);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171c;
+      --surface: #1e2128;
+      --surface-2: #262a32;
+      --surface-3: #2e333d;
+      --border: #30353f;
+      --text: #ecebe6;
+      --text-muted: #98978d;
+      --accent: #2fbdb0;
+      --accent-deep: #27a89c;
+      --accent-soft: #1c3a37;
+      --accent-text: #5cd6c9;
+      --danger: #f0655b;
+      --danger-soft: #3c2422;
+      --shadow: 0 1px 2px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.25);
+    }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -43,48 +66,61 @@
     min-height: 100vh;
     min-height: 100dvh;
   }
-  .app { max-width: 720px; margin: 0 auto; padding: 16px 14px 120px; }
+  .app { max-width: 720px; margin: 0 auto; padding: 14px 14px 80px; }
+
   header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 4px 14px;
+    padding: 8px 4px 14px;
   }
   header h1 {
-    font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -0.01em;
+    font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 8px;
   }
+  header h1 .logo { font-size: 22px; }
   .icon-btn {
     background: var(--surface); border: 1px solid var(--border); color: var(--text);
-    width: 38px; height: 38px; border-radius: 10px;
+    width: 40px; height: 40px; border-radius: 12px;
     display: inline-flex; align-items: center; justify-content: center;
-    font-size: 18px; cursor: pointer;
+    font-size: 18px; cursor: pointer; box-shadow: var(--shadow);
   }
   .icon-btn:active { background: var(--surface-2); }
+
+  /* ---------- Tabs ---------- */
   .tabs {
-    display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px;
+    display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 14px;
     scrollbar-width: none;
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
     flex: 0 0 auto;
-    padding: 9px 14px;
+    padding: 10px 16px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 999px;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--text-muted);
     cursor: pointer;
     white-space: nowrap;
     user-select: none;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background 150ms ease, color 150ms ease;
   }
   .tab.active {
-    background: var(--text);
-    color: white;
-    border-color: var(--text);
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 3px 12px rgba(13,148,136,0.35);
   }
   .tab.add-tab {
-    color: var(--accent);
+    color: var(--accent-text);
     border-style: dashed;
+    background: transparent;
   }
+
+  /* ---------- Cards ---------- */
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -94,226 +130,299 @@
     overflow: hidden;
   }
   .card-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 13px 15px;
   }
+  .card-header.bordered { border-bottom: 1px solid var(--border); }
   .card-header h2 {
-    font-size: 15px; font-weight: 600; margin: 0;
+    font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 8px; min-width: 0;
+  }
+  .card-actions { display: flex; gap: 6px; flex: 0 0 auto; }
+
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 2px 4px 8px; margin-top: 18px;
     display: flex; align-items: center; gap: 8px;
   }
-  .card-header .meta {
-    font-size: 12px; color: var(--text-muted); font-weight: 500;
-  }
-  .card-actions { display: flex; gap: 6px; }
-  .btn {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 7px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .btn:active { background: var(--surface-2); }
-  .btn-primary {
-    background: var(--accent); color: white; border-color: var(--accent);
-  }
-  .btn-primary:active { opacity: 0.9; }
-  .btn-ghost { background: transparent; border-color: transparent; color: var(--accent); }
-  .btn-danger { color: var(--danger); border-color: transparent; background: transparent; }
-  .btn-sm { padding: 5px 9px; font-size: 12px; }
+  .section-label:first-of-type { margin-top: 4px; }
 
+  .btn {
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:active { background: var(--surface-3); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    color: #fff;
+  }
+  .btn-primary:active { opacity: 0.85; }
+  .btn-tonal { background: var(--accent-soft); color: var(--accent-text); }
+  .btn-ghost { background: transparent; color: var(--accent-text); }
+  .btn-danger { color: var(--danger); background: var(--danger-soft); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+  /* ---------- Items ---------- */
   .item-list { list-style: none; padding: 0; margin: 0; }
   .item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 15px;
+    border-top: 1px solid var(--border);
     font-size: 15px;
-    min-height: 44px;
+    min-height: 48px;
+    animation: rowIn 180ms ease;
   }
-  .item:last-child { border-bottom: none; }
-  .item.dragging { opacity: 0.4; }
+  @keyframes rowIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
   .item .check {
     appearance: none;
-    width: 22px; height: 22px;
-    border: 1.5px solid var(--border);
-    border-radius: 6px;
+    width: 26px; height: 26px;
+    border: 2px solid var(--border);
+    border-radius: 999px;
     background: var(--surface);
     flex: 0 0 auto;
     cursor: pointer;
     position: relative;
+    transition: background 140ms ease, border-color 140ms ease;
   }
   .item .check:checked {
-    background: var(--accent); border-color: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+    border-color: transparent;
   }
   .item .check:checked::after {
     content: "";
     position: absolute;
-    left: 6px; top: 2px;
-    width: 6px; height: 11px;
-    border: solid white;
-    border-width: 0 2px 2px 0;
+    left: 8px; top: 3.5px;
+    width: 6px; height: 12px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
     transform: rotate(45deg);
+    animation: checkPop 180ms ease;
   }
-  .item .name { flex: 1; min-width: 0; }
+  @keyframes checkPop { from { transform: rotate(45deg) scale(0.4); } to { transform: rotate(45deg) scale(1); } }
+  .item .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .item .name.checked { color: var(--text-muted); text-decoration: line-through; }
   .item .qty {
     background: var(--surface-2);
     color: var(--text-muted);
     font-size: 12px;
-    padding: 2px 7px;
+    font-weight: 600;
+    padding: 2px 8px;
     border-radius: 999px;
-    margin-left: 6px;
     flex: 0 0 auto;
   }
-  .item .row-actions { display: flex; gap: 4px; flex: 0 0 auto; }
+  .item .bag-tag {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    flex: 0 0 auto;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .item .row-actions { display: flex; gap: 2px; flex: 0 0 auto; }
   .item .row-actions button {
     background: transparent; border: none; color: var(--text-muted);
-    width: 30px; height: 30px; border-radius: 6px; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
     font-size: 16px;
   }
   .item .row-actions button:active { background: var(--surface-2); }
 
   .empty {
-    padding: 22px 14px; text-align: center; color: var(--text-muted); font-size: 14px;
+    padding: 20px 15px; text-align: center; color: var(--text-muted); font-size: 14px;
+    border-top: 1px solid var(--border);
   }
+
+  /* ---------- Inline add row ---------- */
   .add-row {
-    display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--border); background: var(--surface-2);
+    display: flex; gap: 7px; padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
   }
   .add-row input[type="text"] {
     flex: 1; min-width: 0;
     border: 1px solid var(--border);
     background: var(--surface);
-    border-radius: 8px;
-    padding: 9px 10px;
-    font-size: 15px;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 16px;
     color: var(--text);
+    font-family: inherit;
   }
-  .add-row input.qty-input { width: 60px; text-align: center; }
+  .add-row input.qty-input { flex: 0 0 58px; text-align: center; }
   .add-row input:focus { outline: none; border-color: var(--accent); }
+  .add-row input::placeholder { color: var(--text-muted); }
 
-  /* Modal */
+  /* ---------- Inline rename (trip + bag titles) ---------- */
+  .inline-rename {
+    background: transparent; border: none; padding: 2px 4px; margin: -2px -4px;
+    font: inherit; color: inherit; cursor: text;
+    border-radius: 6px; min-width: 0; width: 100%;
+    font-family: inherit;
+  }
+  .inline-rename:focus { outline: none; background: var(--surface-2); }
+
+  /* ---------- Progress ---------- */
+  .progress-wrap { padding: 0 15px 14px; }
+  .progress-line {
+    height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
+  }
+  .progress-line span {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-deep));
+    transition: width 250ms ease;
+    border-radius: 999px;
+  }
+  .progress-meta {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--text-muted); font-weight: 600;
+    padding-top: 6px;
+  }
+
+  .stat-pill {
+    background: var(--accent-soft); color: var(--accent-text);
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    flex: 0 0 auto;
+  }
+
+  /* ---------- Modal ---------- */
   .modal-backdrop {
     position: fixed; inset: 0;
-    background: rgba(20, 20, 18, 0.5);
+    background: rgba(15, 15, 13, 0.55);
     display: none;
     align-items: flex-end;
     justify-content: center;
     z-index: 100;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
   }
   .modal-backdrop.show { display: flex; }
   .modal {
     background: var(--surface);
     width: 100%; max-width: 720px;
     max-height: 88vh;
-    border-top-left-radius: 18px;
-    border-top-right-radius: 18px;
-    padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
     overflow-y: auto;
-    animation: slideUp 220ms ease;
+    animation: slideUp 240ms cubic-bezier(0.2, 0.9, 0.3, 1);
   }
-  @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-  .modal h3 { margin: 0 0 12px; font-size: 17px; font-weight: 600; }
-  .modal label { display: block; font-size: 13px; color: var(--text-muted); margin: 10px 0 4px; }
+  @keyframes slideUp { from { transform: translateY(28px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal h3 { margin: 0 0 12px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .modal .modal-note { margin: 0 0 10px; color: var(--text-muted); font-size: 13px; }
+  .modal label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin: 12px 0 5px; }
   .modal input[type="text"], .modal textarea {
     width: 100%;
     border: 1px solid var(--border);
-    background: var(--surface);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 15px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 16px;
     font-family: inherit;
     color: var(--text);
   }
+  .modal input:focus, .modal textarea:focus { outline: none; border-color: var(--accent); }
   .modal textarea { min-height: 140px; resize: vertical; }
-  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
 
-  .pick-list { list-style: none; padding: 0; margin: 8px 0 0; max-height: 50vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
-  .pick-list li { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .pick-list {
+    list-style: none; padding: 0; margin: 10px 0 0; max-height: 46vh; overflow-y: auto;
+    border: 1px solid var(--border); border-radius: 14px;
+  }
+  .pick-list li { padding: 11px 13px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 11px; }
   .pick-list li:last-child { border-bottom: none; }
   .pick-list .pick-check {
-    appearance: none; width: 20px; height: 20px;
-    border: 1.5px solid var(--border); border-radius: 5px; background: var(--surface);
+    appearance: none; width: 22px; height: 22px;
+    border: 2px solid var(--border); border-radius: 7px; background: var(--surface);
     cursor: pointer; position: relative; flex: 0 0 auto;
   }
   .pick-list .pick-check:checked { background: var(--accent); border-color: var(--accent); }
   .pick-list .pick-check:checked::after {
-    content: ""; position: absolute; left: 5px; top: 1px;
-    width: 6px; height: 11px; border: solid white; border-width: 0 2px 2px 0;
+    content: ""; position: absolute; left: 6px; top: 1.5px;
+    width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0;
     transform: rotate(45deg);
   }
   .pick-list .pick-name { flex: 1; }
-  .pick-list .pick-meta { color: var(--text-muted); font-size: 12px; }
+  .pick-list .pick-meta { color: var(--text-muted); font-size: 12px; font-weight: 600; }
+  .pick-list li.already { opacity: 0.45; }
 
-  .bag-select {
-    width: 100%; padding: 9px 10px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--surface); font-size: 14px; color: var(--text);
-  }
-
-  .bag-picker-list { list-style: none; padding: 0; margin: 8px 0 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .bag-picker-list { list-style: none; padding: 0; margin: 10px 0 0; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
   .bag-picker-list li {
-    padding: 12px 14px; border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px;
+    padding: 13px 15px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px; font-weight: 500;
   }
   .bag-picker-list li:last-child { border-bottom: none; }
   .bag-picker-list li:active { background: var(--surface-2); }
-  .bag-picker-list li.current { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
-  .bag-picker-list li .check-mark { margin-left: auto; color: var(--accent); }
+  .bag-picker-list li.current { background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
+  .bag-picker-list li .check-mark { margin-left: auto; color: var(--accent-text); }
+  .bag-picker-list li.muted-option { color: var(--text-muted); }
 
-  .progress-line {
-    height: 3px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
-    margin: 8px 14px 0;
+  .hint { font-size: 12.5px; color: var(--text-muted); padding: 2px 6px 0; text-align: center; }
+
+  .add-bag-wrap { display: flex; justify-content: center; margin: 2px 0 10px; }
+
+  /* ---------- Undo snackbar ---------- */
+  .snackbar {
+    position: fixed;
+    left: 50%; transform: translateX(-50%) translateY(20px);
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    background: var(--text);
+    color: var(--bg);
+    padding: 11px 12px 11px 16px;
+    border-radius: 14px;
+    display: flex; align-items: center; gap: 14px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+    max-width: calc(100vw - 32px);
   }
-  .progress-line span { display: block; height: 100%; background: var(--accent); transition: width 200ms ease; }
-
-  .toolbar {
-    position: sticky; bottom: 0;
-    background: linear-gradient(to top, var(--bg) 70%, rgba(250,250,249,0));
-    padding: 16px 0 calc(8px + env(safe-area-inset-bottom));
-    display: flex; gap: 8px; justify-content: center;
-    margin-top: 10px;
+  .snackbar.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .snackbar button {
+    background: transparent; border: none;
+    color: #5cd6c9;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+    padding: 6px 8px; border-radius: 8px; font-family: inherit;
+    flex: 0 0 auto;
   }
-  .toolbar .btn { flex: 1; max-width: 180px; }
-
-  .hint { font-size: 12px; color: var(--text-muted); padding: 4px 4px 0; }
-
-  .bag-rename {
-    background: transparent; border: none; padding: 0; font: inherit; color: inherit; cursor: text;
-    border-bottom: 1px dashed transparent;
-  }
-  .bag-rename:focus { outline: none; border-bottom-color: var(--accent); }
-
-  .stat-pill {
-    background: var(--accent-soft); color: var(--accent);
-    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+  @media (prefers-color-scheme: dark) {
+    .snackbar { background: #ecebe6; color: #23221e; }
+    .snackbar button { color: #0b6d64; }
   }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <h1>Pack</h1>
-    <div style="display:flex; gap:6px;">
-      <button class="icon-btn" id="settingsBtn" title="Backup &amp; settings" aria-label="Settings">⋯</button>
-    </div>
+    <h1><span class="logo">🧳</span>Pack</h1>
+    <button class="icon-btn" id="settingsBtn" title="Backup &amp; settings" aria-label="Settings">⋯</button>
   </header>
 
   <div class="tabs" id="tabs"></div>
 
   <div id="view"></div>
-
-  <div class="toolbar">
-    <button class="btn" id="exportJsonBtn">Backup</button>
-    <button class="btn" id="importJsonBtn">Restore</button>
-    <button class="btn" id="exportXlsxBtn">Excel</button>
-  </div>
 </div>
 
 <!-- Generic modal -->
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal" id="modal"></div>
+</div>
+
+<div class="snackbar" id="snackbar">
+  <span id="snackbarMsg"></span>
+  <button id="snackbarUndo">Undo</button>
 </div>
 
 <input type="file" id="fileInput" accept="application/json" style="display:none" />
@@ -326,14 +435,13 @@ const STORAGE_KEY = "pack.app.v1";
 
 const DEFAULT_DATA = () => ({
   master: [
-    // sample seed; user can delete or batch add
     { id: uid(), name: "Passport", qty: 1 },
     { id: uid(), name: "Phone charger", qty: 1 },
     { id: uid(), name: "Toothbrush", qty: 1 },
     { id: uid(), name: "T-shirts", qty: 5 },
     { id: uid(), name: "Socks", qty: 5 },
   ],
-  trips: [],            // [{id, name, bagNames:[4], items:[{id, masterId, name, qty, bag:0..3, packed:bool}]}]
+  trips: [],            // [{id, name, bagNames:[...], items:[{id, masterId, name, qty, bag:number|null, packed:bool}]}]
   activeTab: "master",  // "master" or trip id
 });
 
@@ -349,11 +457,28 @@ function load() {
     if (!raw) return DEFAULT_DATA();
     const parsed = JSON.parse(raw);
     if (!parsed.master || !parsed.trips) return DEFAULT_DATA();
+    migrate(parsed);
     return parsed;
   } catch (e) {
     console.error("load failed", e);
     return DEFAULT_DATA();
   }
+}
+
+/* Older versions assigned every item to a bag at add time.
+   Now items live in "Unpacked" until packed, so bag may be null. */
+function migrate(data) {
+  (data.trips || []).forEach(trip => {
+    if (!Array.isArray(trip.bagNames) || trip.bagNames.length === 0) {
+      trip.bagNames = ["Carry-on", "Checked bag"];
+    }
+    (trip.items || []).forEach(item => {
+      if (typeof item.bag !== "number" || item.bag < 0 || item.bag >= trip.bagNames.length) {
+        item.bag = null;
+      }
+      item.packed = !!item.packed;
+    });
+  });
 }
 
 function save() {
@@ -364,16 +489,44 @@ function save() {
   }
 }
 
+/* ---------- Undo ---------- */
+const snackbarEl = document.getElementById("snackbar");
+const snackbarMsgEl = document.getElementById("snackbarMsg");
+const snackbarUndoEl = document.getElementById("snackbarUndo");
+let snackbarTimer = null;
+let snackbarUndoFn = null;
+
+function withUndo(message, mutate) {
+  const snapshot = JSON.stringify(state);
+  mutate();
+  save(); render();
+  showSnackbar(message, () => {
+    state = JSON.parse(snapshot);
+    save(); render();
+  });
+}
+
+function showSnackbar(message, undoFn) {
+  snackbarMsgEl.textContent = message;
+  snackbarUndoFn = undoFn;
+  snackbarEl.classList.add("show");
+  clearTimeout(snackbarTimer);
+  snackbarTimer = setTimeout(hideSnackbar, 6000);
+}
+function hideSnackbar() {
+  snackbarEl.classList.remove("show");
+  snackbarUndoFn = null;
+  clearTimeout(snackbarTimer);
+}
+snackbarUndoEl.onclick = () => {
+  if (snackbarUndoFn) snackbarUndoFn();
+  hideSnackbar();
+};
+
 /* ---------- Helpers ---------- */
 function getActiveTrip() {
   if (state.activeTab === "master") return null;
   return state.trips.find(t => t.id === state.activeTab) || null;
-}
-
-function ensureBagNames(trip) {
-  if (!Array.isArray(trip.bagNames) || trip.bagNames.length === 0) {
-    trip.bagNames = ["Bag 1", "Bag 2", "Bag 3", "Bag 4"];
-  }
 }
 
 /* ---------- Render ---------- */
@@ -398,12 +551,11 @@ function render() {
 
 function renderTabs() {
   tabsEl.innerHTML = "";
-  const masterTab = makeTab("Master", "master");
-  tabsEl.appendChild(masterTab);
+  tabsEl.appendChild(makeTab("Master", "master"));
   state.trips.forEach(trip => tabsEl.appendChild(makeTab(trip.name, trip.id)));
   const addBtn = document.createElement("div");
   addBtn.className = "tab add-tab";
-  addBtn.textContent = "+ Trip";
+  addBtn.textContent = "+ New list";
   addBtn.onclick = openNewTripModal;
   tabsEl.appendChild(addBtn);
 }
@@ -416,20 +568,21 @@ function makeTab(label, id) {
   return t;
 }
 
+/* ---------- Master view ---------- */
 function renderMaster() {
   viewEl.innerHTML = "";
   const card = document.createElement("div");
   card.className = "card";
   card.innerHTML = `
-    <div class="card-header">
-      <h2>Master List <span class="stat-pill">${state.master.length} items</span></h2>
+    <div class="card-header bordered">
+      <h2>Master list <span class="stat-pill">${state.master.length}</span></h2>
       <div class="card-actions">
-        <button class="btn btn-sm" id="batchAddBtn">Batch add</button>
+        <button class="btn btn-sm btn-tonal" id="batchAddBtn">Batch add</button>
       </div>
     </div>
     <ul class="item-list" id="masterList"></ul>
     <div class="add-row">
-      <input type="text" id="newItemName" placeholder="Add item…" autocomplete="off" />
+      <input type="text" id="newItemName" placeholder="Add item…" autocomplete="off" enterkeyhint="done" />
       <input type="text" inputmode="numeric" pattern="[0-9]*" class="qty-input" id="newItemQty" placeholder="Qty" />
       <button class="btn btn-primary" id="addItemBtn">Add</button>
     </div>
@@ -438,7 +591,7 @@ function renderMaster() {
 
   const list = card.querySelector("#masterList");
   if (state.master.length === 0) {
-    list.innerHTML = `<li class="empty">No items yet. Add one below or batch paste.</li>`;
+    list.innerHTML = `<li class="empty">No items yet. Type one below, or use Batch add to paste a whole list.</li>`;
   } else {
     state.master.forEach(item => {
       const li = document.createElement("li");
@@ -451,193 +604,228 @@ function renderMaster() {
           <button title="Delete" data-act="del">✕</button>
         </div>
       `;
-      li.querySelector('[data-act="edit"]').onclick = () => editMasterItem(item.id);
-      li.querySelector('[data-act="del"]').onclick = () => deleteMasterItem(item.id);
+      li.querySelector(".name").onclick = () => openEditMasterItemModal(item.id);
+      li.querySelector('[data-act="edit"]').onclick = () => openEditMasterItemModal(item.id);
+      li.querySelector('[data-act="del"]').onclick = () => {
+        withUndo(`Deleted "${item.name}"`, () => {
+          state.master = state.master.filter(i => i.id !== item.id);
+        });
+      };
       list.appendChild(li);
     });
   }
 
-  card.querySelector("#addItemBtn").onclick = () => {
-    const nameEl = card.querySelector("#newItemName");
-    const qtyEl = card.querySelector("#newItemQty");
-    const name = nameEl.value.trim();
-    if (!name) return;
-    const qty = parseInt(qtyEl.value, 10) || 1;
+  wireAddRow(card, (name, qty) => {
     state.master.push({ id: uid(), name, qty });
     save(); render();
-    setTimeout(() => document.getElementById("newItemName")?.focus(), 0);
-  };
-  card.querySelector("#newItemName").addEventListener("keydown", e => {
-    if (e.key === "Enter") card.querySelector("#addItemBtn").click();
+    focusAddRow();
   });
   card.querySelector("#batchAddBtn").onclick = openBatchAddModal;
 
-  // Add a small "create trip from master" hint card
   const hint = document.createElement("div");
   hint.className = "hint";
-  hint.textContent = "Tip: tap + Trip above to create a trip, then pull items in from this master list.";
+  hint.textContent = "This is your library of everything you might ever pack. Tap “+ New list” above to start a trip.";
   viewEl.appendChild(hint);
 }
 
+function wireAddRow(card, onAdd) {
+  const nameEl = card.querySelector("#newItemName");
+  const qtyEl = card.querySelector("#newItemQty");
+  const addBtn = card.querySelector("#addItemBtn");
+  const submit = () => {
+    const name = nameEl.value.trim();
+    if (!name) { nameEl.focus(); return; }
+    const qty = parseInt(qtyEl.value, 10) || 1;
+    onAdd(name, qty);
+  };
+  addBtn.onclick = submit;
+  [nameEl, qtyEl].forEach(el => el.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); submit(); }
+  }));
+}
+
+function focusAddRow() {
+  setTimeout(() => document.getElementById("newItemName")?.focus(), 0);
+}
+
+/* ---------- Trip view ---------- */
 function renderTrip(trip) {
-  ensureBagNames(trip);
   viewEl.innerHTML = "";
 
-  // Trip header card
   const total = trip.items.length;
   const packed = trip.items.filter(i => i.packed).length;
+  const pct = total ? Math.round(packed / total * 100) : 0;
 
+  /* Trip header: inline-renamable title, progress, actions */
   const headCard = document.createElement("div");
   headCard.className = "card";
   headCard.innerHTML = `
     <div class="card-header">
-      <h2>${escapeHtml(trip.name)} <span class="stat-pill">${packed}/${total} packed</span></h2>
+      <h2 style="flex:1;">
+        <input class="inline-rename" type="text" value="${escapeAttr(trip.name)}" id="tripNameInput" aria-label="List name" enterkeyhint="done" />
+      </h2>
       <div class="card-actions">
-        <button class="btn btn-sm" id="addFromMasterBtn">+ From master</button>
-        <button class="btn btn-sm btn-danger" id="deleteTripBtn">Delete trip</button>
+        <button class="btn btn-sm btn-danger" id="deleteTripBtn">Delete list</button>
       </div>
     </div>
-    <div class="progress-line"><span style="width:${total ? (packed/total*100) : 0}%"></span></div>
-    <div style="padding: 10px 14px 14px; display:flex; gap:6px; flex-wrap:wrap;">
-      <button class="btn btn-sm" id="renameTripBtn">Rename trip</button>
-      <button class="btn btn-sm" id="quickAddBtn">Quick add item</button>
-      <button class="btn btn-sm" id="resetPackedBtn">Reset packed</button>
+    <div class="progress-wrap">
+      <div class="progress-line"><span style="width:${pct}%"></span></div>
+      <div class="progress-meta"><span>${packed} of ${total} packed</span><span>${pct}%</span></div>
+    </div>
+    <div style="padding: 0 15px 14px; display:flex; gap:7px; flex-wrap:wrap;">
+      <button class="btn btn-sm btn-tonal" id="addFromMasterBtn">+ From master</button>
+      <button class="btn btn-sm" id="resetPackedBtn">Unpack all</button>
     </div>
   `;
   viewEl.appendChild(headCard);
 
+  const tripNameInput = headCard.querySelector("#tripNameInput");
+  wireInlineRename(tripNameInput, v => {
+    trip.name = v || trip.name;
+    save(); renderTabs();
+  });
+
   headCard.querySelector("#addFromMasterBtn").onclick = () => openPickFromMasterModal(trip);
   headCard.querySelector("#deleteTripBtn").onclick = () => {
-    if (confirm(`Delete trip "${trip.name}"? This won't affect your master list.`)) {
+    withUndo(`Deleted list "${trip.name}"`, () => {
       state.trips = state.trips.filter(t => t.id !== trip.id);
       state.activeTab = "master";
-      save(); render();
-    }
+    });
   };
-  headCard.querySelector("#renameTripBtn").onclick = () => {
-    const newName = prompt("Trip name:", trip.name);
-    if (newName && newName.trim()) { trip.name = newName.trim(); save(); render(); }
-  };
-  headCard.querySelector("#quickAddBtn").onclick = () => openQuickAddTripItemModal(trip);
   headCard.querySelector("#resetPackedBtn").onclick = () => {
-    trip.items.forEach(i => i.packed = false);
-    save(); render();
+    if (!trip.items.some(i => i.packed)) return;
+    withUndo("Everything moved back to Unpacked", () => {
+      trip.items.forEach(i => i.packed = false);
+    });
   };
 
-  // Bag cards (variable count)
+  /* ---- Unpacked section: every item starts here ---- */
+  const unpackedItems = trip.items.filter(i => !i.packed);
+
+  const unpackedLabel = document.createElement("div");
+  unpackedLabel.className = "section-label";
+  unpackedLabel.textContent = "To pack";
+  viewEl.appendChild(unpackedLabel);
+
+  const unpackedCard = document.createElement("div");
+  unpackedCard.className = "card";
+  unpackedCard.innerHTML = `
+    <div class="card-header">
+      <h2>Unpacked <span class="stat-pill">${unpackedItems.length}</span></h2>
+    </div>
+    <ul class="item-list"></ul>
+    <div class="add-row">
+      <input type="text" id="newItemName" placeholder="Add item to this trip…" autocomplete="off" enterkeyhint="done" />
+      <input type="text" inputmode="numeric" pattern="[0-9]*" class="qty-input" id="newItemQty" placeholder="Qty" />
+      <button class="btn btn-primary" id="addItemBtn">Add</button>
+    </div>
+  `;
+  const unpackedUl = unpackedCard.querySelector("ul");
+  if (unpackedItems.length === 0) {
+    unpackedUl.innerHTML = `<li class="empty">${total === 0 ? "Nothing here yet. Add items below or pull them in from your master list." : "All packed! 🎉"}</li>`;
+  } else {
+    unpackedItems.forEach(item => unpackedUl.appendChild(makeTripItemRow(trip, item)));
+  }
+  wireAddRow(unpackedCard, (name, qty) => {
+    trip.items.push({ id: uid(), masterId: null, name, qty, bag: null, packed: false });
+    save(); render();
+    focusAddRow();
+  });
+  viewEl.appendChild(unpackedCard);
+
+  /* ---- Bags: items land here once packed ---- */
+  const bagsLabel = document.createElement("div");
+  bagsLabel.className = "section-label";
+  bagsLabel.textContent = "Packed into bags";
+  viewEl.appendChild(bagsLabel);
+
   for (let bagIdx = 0; bagIdx < trip.bagNames.length; bagIdx++) {
-    const bagItems = trip.items.filter(i => i.bag === bagIdx);
-    const bagPacked = bagItems.filter(i => i.packed).length;
+    const bagItems = trip.items.filter(i => i.packed && i.bag === bagIdx);
 
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
       <div class="card-header">
-        <h2>
-          <input class="bag-rename" type="text" value="${escapeAttr(trip.bagNames[bagIdx])}" data-bag="${bagIdx}" />
-          <span class="stat-pill">${bagPacked}/${bagItems.length}</span>
+        <h2 style="flex:1;">
+          <input class="inline-rename" type="text" value="${escapeAttr(trip.bagNames[bagIdx])}" aria-label="Bag name" enterkeyhint="done" />
+          <span class="stat-pill">${bagItems.length}</span>
         </h2>
         <div class="card-actions">
-          <button class="btn btn-sm" data-act="add-to-bag" data-bag="${bagIdx}">+ Item</button>
-          <button class="btn btn-sm btn-danger" data-act="del-bag" data-bag="${bagIdx}" title="Delete bag">✕</button>
+          <button class="btn btn-sm" data-act="del-bag" title="Delete bag">✕</button>
         </div>
       </div>
       <ul class="item-list"></ul>
     `;
     const ul = card.querySelector("ul");
     if (bagItems.length === 0) {
-      ul.innerHTML = `<li class="empty">Empty</li>`;
+      ul.innerHTML = `<li class="empty">Empty — check off an unpacked item to place it here.</li>`;
     } else {
       bagItems.forEach(item => ul.appendChild(makeTripItemRow(trip, item)));
     }
-    // Bag rename
-    const renameEl = card.querySelector(".bag-rename");
-    const persistRename = () => {
-      const v = renameEl.value.trim() || `Bag ${bagIdx+1}`;
-      trip.bagNames[bagIdx] = v;
+    wireInlineRename(card.querySelector(".inline-rename"), v => {
+      trip.bagNames[bagIdx] = v || `Bag ${bagIdx + 1}`;
       save();
-    };
-    renameEl.addEventListener("change", persistRename);
-    renameEl.addEventListener("blur", persistRename);
-    // Add directly to this bag
-    card.querySelector('[data-act="add-to-bag"]').onclick = () => openPickFromMasterModal(trip, bagIdx);
-    // Delete bag
+    });
     card.querySelector('[data-act="del-bag"]').onclick = () => deleteBag(trip, bagIdx);
     viewEl.appendChild(card);
   }
 
-  // "Add bag" footer button
+  /* Items packed without a bag (bags were deleted, or user chose "no bag") */
+  const packedNoBag = trip.items.filter(i => i.packed && (i.bag === null || i.bag === undefined));
+  if (packedNoBag.length > 0) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-header">
+        <h2>Packed (no bag) <span class="stat-pill">${packedNoBag.length}</span></h2>
+      </div>
+      <ul class="item-list"></ul>
+    `;
+    const ul = card.querySelector("ul");
+    packedNoBag.forEach(item => ul.appendChild(makeTripItemRow(trip, item)));
+    viewEl.appendChild(card);
+  }
+
   const addBagWrap = document.createElement("div");
-  addBagWrap.style.cssText = "display:flex; justify-content:center; margin: 4px 0 8px;";
+  addBagWrap.className = "add-bag-wrap";
   addBagWrap.innerHTML = `<button class="btn" id="addBagBtn">+ Add bag</button>`;
   addBagWrap.querySelector("#addBagBtn").onclick = () => {
-    const name = prompt("Bag name:", `Bag ${trip.bagNames.length + 1}`);
-    if (name === null) return;
-    trip.bagNames.push(name.trim() || `Bag ${trip.bagNames.length + 1}`);
+    trip.bagNames.push(`Bag ${trip.bagNames.length + 1}`);
     save(); render();
   };
   viewEl.appendChild(addBagWrap);
 }
 
-function deleteBag(trip, bagIdx) {
-  if (trip.bagNames.length <= 1) {
-    alert("Each trip needs at least one bag.");
-    return;
-  }
-  const itemsInBag = trip.items.filter(i => i.bag === bagIdx);
-  const bagName = trip.bagNames[bagIdx];
-
-  if (itemsInBag.length === 0) {
-    if (!confirm(`Delete bag "${bagName}"?`)) return;
-    finalizeBagDeletion(trip, bagIdx);
-    return;
-  }
-
-  // Bag has items — ask where to move them (or delete)
-  const otherBags = trip.bagNames.map((n, i) => ({ n, i })).filter(b => b.i !== bagIdx);
-  const optionsHtml = otherBags.map(b => `<option value="${b.i}">${escapeHtml(b.n)}</option>`).join("");
-  openModal(`
-    <h3>Delete bag "${escapeHtml(bagName)}"</h3>
-    <p style="margin:0 0 8px; color:var(--text-muted); font-size:13px;">
-      This bag has ${itemsInBag.length} item${itemsInBag.length === 1 ? "" : "s"}. Where should they go?
-    </p>
-    <label>Move items to</label>
-    <select class="bag-select" id="moveTo">${optionsHtml}</select>
-    <div class="modal-actions">
-      <button class="btn" id="cancel">Cancel</button>
-      <button class="btn btn-danger" id="deleteAll">Delete bag &amp; items</button>
-      <button class="btn btn-primary" id="moveAndDelete">Move &amp; delete bag</button>
-    </div>
-  `);
-  document.getElementById("cancel").onclick = closeModal;
-  document.getElementById("deleteAll").onclick = () => {
-    if (!confirm(`Permanently delete ${itemsInBag.length} item(s) along with bag "${bagName}"?`)) return;
-    trip.items = trip.items.filter(i => i.bag !== bagIdx);
-    finalizeBagDeletion(trip, bagIdx);
-    closeModal();
-  };
-  document.getElementById("moveAndDelete").onclick = () => {
-    const target = parseInt(document.getElementById("moveTo").value, 10);
-    trip.items.forEach(i => { if (i.bag === bagIdx) i.bag = target; });
-    finalizeBagDeletion(trip, bagIdx);
-    closeModal();
-  };
+function wireInlineRename(inputEl, onCommit) {
+  const commit = () => onCommit(inputEl.value.trim());
+  inputEl.addEventListener("change", commit);
+  inputEl.addEventListener("blur", commit);
+  inputEl.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); inputEl.blur(); }
+  });
 }
 
-function finalizeBagDeletion(trip, bagIdx) {
-  trip.bagNames.splice(bagIdx, 1);
-  // Reindex any item.bag values above the removed index
-  trip.items.forEach(i => { if (i.bag > bagIdx) i.bag -= 1; });
-  save(); render();
+function deleteBag(trip, bagIdx) {
+  const bagName = trip.bagNames[bagIdx];
+  withUndo(`Deleted bag "${bagName}" — its items are back in Unpacked`, () => {
+    trip.items.forEach(i => {
+      if (i.bag === bagIdx) { i.bag = null; i.packed = false; }
+      else if (typeof i.bag === "number" && i.bag > bagIdx) { i.bag -= 1; }
+    });
+    trip.bagNames.splice(bagIdx, 1);
+  });
 }
 
 function makeTripItemRow(trip, item) {
   const li = document.createElement("li");
   li.className = "item";
+  const bagName = (item.packed && typeof item.bag === "number") ? null
+    : (typeof item.bag === "number" ? trip.bagNames[item.bag] : null);
   li.innerHTML = `
-    <input class="check" type="checkbox" ${item.packed ? "checked" : ""} />
+    <input class="check" type="checkbox" ${item.packed ? "checked" : ""} aria-label="Packed" />
     <div class="name ${item.packed ? "checked" : ""}">${escapeHtml(item.name)}</div>
     ${item.qty && Number(item.qty) > 1 ? `<span class="qty">×${item.qty}</span>` : ""}
+    ${bagName ? `<button class="bag-tag" title="Change bag">${escapeHtml(bagName)}</button>` : ""}
     <div class="row-actions">
       <button title="Move to bag" data-act="move">⇄</button>
       <button title="Remove from trip" data-act="del">✕</button>
@@ -645,60 +833,105 @@ function makeTripItemRow(trip, item) {
   `;
   const check = li.querySelector(".check");
   check.onchange = () => {
-    item.packed = check.checked;
-    save(); render();
-  };
-  li.querySelector('[data-act="del"]').onclick = () => {
-    if (confirm("Remove from this trip? (master list is unaffected)")) {
-      trip.items = trip.items.filter(x => x.id !== item.id);
+    if (check.checked) {
+      packItem(trip, item);
+    } else {
+      item.packed = false;
       save(); render();
     }
   };
-  li.querySelector('[data-act="move"]').onclick = () => openMoveBagModal(trip, item);
+  const bagTag = li.querySelector(".bag-tag");
+  if (bagTag) bagTag.onclick = () => openBagPickerModal(trip, item, { mode: "assign" });
+  li.querySelector('[data-act="del"]').onclick = () => {
+    withUndo(`Removed "${item.name}" from this trip`, () => {
+      trip.items = trip.items.filter(x => x.id !== item.id);
+    });
+  };
+  li.querySelector('[data-act="move"]').onclick = () => openBagPickerModal(trip, item, { mode: "assign" });
   return li;
 }
 
-function openMoveBagModal(trip, item) {
-  const itemsHtml = trip.bagNames.map((n, i) => `
-    <li class="${i === item.bag ? "current" : ""}" data-bag="${i}">
+/* Packing an item = choosing which bag it goes into. */
+function packItem(trip, item) {
+  if (trip.bagNames.length === 0) {
+    item.packed = true;
+    save(); render();
+    return;
+  }
+  if (typeof item.bag === "number" && item.bag < trip.bagNames.length) {
+    item.packed = true;
+    save(); render();
+    return;
+  }
+  openBagPickerModal(trip, item, { mode: "pack" });
+}
+
+/* One picker for both flows:
+   - mode "pack": checking an unassigned item → choose bag, mark packed
+   - mode "assign": change/move an item's bag */
+function openBagPickerModal(trip, item, { mode }) {
+  const current = typeof item.bag === "number" ? item.bag : null;
+  const bagsHtml = trip.bagNames.map((n, i) => `
+    <li class="${i === current ? "current" : ""}" data-bag="${i}">
       <span>${escapeHtml(n)}</span>
-      ${i === item.bag ? `<span class="check-mark">✓</span>` : ""}
+      ${i === current ? `<span class="check-mark">✓</span>` : ""}
     </li>
   `).join("");
+  const noBagHtml = mode === "pack"
+    ? `<li class="muted-option" data-bag="none"><span>No bag — just mark packed</span></li>`
+    : `<li class="muted-option" data-bag="none"><span>Back to Unpacked</span></li>`;
   openModal(`
-    <h3>Move "${escapeHtml(item.name)}" to…</h3>
-    <ul class="bag-picker-list">${itemsHtml}</ul>
+    <h3>${mode === "pack" ? "Pack" : "Move"} “${escapeHtml(item.name)}” into…</h3>
+    <ul class="bag-picker-list">${bagsHtml}${noBagHtml}</ul>
     <div class="modal-actions">
       <button class="btn" id="cancel">Cancel</button>
     </div>
   `);
-  document.getElementById("cancel").onclick = closeModal;
+  document.getElementById("cancel").onclick = () => { closeModal(); render(); };
   document.querySelectorAll(".bag-picker-list li").forEach(el => {
     el.onclick = () => {
-      item.bag = parseInt(el.dataset.bag, 10);
+      if (el.dataset.bag === "none") {
+        if (mode === "pack") { item.bag = null; item.packed = true; }
+        else { item.bag = null; item.packed = false; }
+      } else {
+        item.bag = parseInt(el.dataset.bag, 10);
+        item.packed = true;
+      }
       save(); closeModal(); render();
     };
   });
 }
 
 /* ---------- Master item ops ---------- */
-function deleteMasterItem(id) {
-  if (!confirm("Delete from master list? (existing trips keep their copy)")) return;
-  state.master = state.master.filter(i => i.id !== id);
-  save(); render();
-}
-function editMasterItem(id) {
+function openEditMasterItemModal(id) {
   const item = state.master.find(i => i.id === id);
   if (!item) return;
-  const newName = prompt("Item name:", item.name);
-  if (newName === null) return;
-  const trimmed = newName.trim();
-  if (!trimmed) return;
-  const newQty = prompt("Quantity:", String(item.qty || 1));
-  if (newQty === null) return;
-  item.name = trimmed;
-  item.qty = parseInt(newQty, 10) || 1;
-  save(); render();
+  openModal(`
+    <h3>Edit item</h3>
+    <label>Name</label>
+    <input type="text" id="editName" value="${escapeAttr(item.name)}" />
+    <label>Quantity</label>
+    <input type="text" inputmode="numeric" pattern="[0-9]*" id="editQty" value="${escapeAttr(String(item.qty || 1))}" />
+    <div class="modal-actions">
+      <button class="btn" id="cancel">Cancel</button>
+      <button class="btn btn-primary" id="saveEdit">Save</button>
+    </div>
+  `);
+  const nameEl = document.getElementById("editName");
+  nameEl.focus();
+  nameEl.select();
+  document.getElementById("cancel").onclick = closeModal;
+  const submit = () => {
+    const name = nameEl.value.trim();
+    if (!name) { nameEl.focus(); return; }
+    item.name = name;
+    item.qty = parseInt(document.getElementById("editQty").value, 10) || 1;
+    save(); closeModal(); render();
+  };
+  document.getElementById("saveEdit").onclick = submit;
+  document.getElementById("editQty").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); submit(); }
+  });
 }
 
 /* ---------- Modals ---------- */
@@ -713,49 +946,52 @@ function closeModal() {
   backdrop.classList.remove("show");
   modal.innerHTML = "";
 }
-backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(); });
+/* Dismissing a modal re-renders so any half-applied UI state (e.g. a
+   checkbox ticked before the bag picker was cancelled) snaps back. */
+backdrop.addEventListener("click", e => { if (e.target === backdrop) { closeModal(); render(); } });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && backdrop.classList.contains("show")) { closeModal(); render(); }
+});
 
 function openNewTripModal() {
   openModal(`
-    <h3>New trip</h3>
-    <label>Trip name</label>
-    <input type="text" id="tripName" placeholder="e.g. Tokyo, Aug 2026" />
-    <label>Bag names (optional, you can rename later)</label>
-    <input type="text" id="bag0" placeholder="Bag 1" />
-    <input type="text" id="bag1" placeholder="Bag 2" style="margin-top:6px" />
-    <input type="text" id="bag2" placeholder="Bag 3" style="margin-top:6px" />
-    <input type="text" id="bag3" placeholder="Bag 4" style="margin-top:6px" />
+    <h3>New packing list</h3>
+    <label>Name</label>
+    <input type="text" id="tripName" placeholder="e.g. Tokyo, Aug 2026" enterkeyhint="done" />
+    <p class="modal-note" style="margin-top:12px;">
+      You'll start with two bags (Carry-on and Checked bag) — rename them by tapping their titles, add or delete bags any time.
+    </p>
     <div class="modal-actions">
       <button class="btn" id="cancel">Cancel</button>
       <button class="btn btn-primary" id="create">Create</button>
     </div>
   `);
-  document.getElementById("tripName").focus();
+  const nameEl = document.getElementById("tripName");
+  nameEl.focus();
   document.getElementById("cancel").onclick = closeModal;
-  document.getElementById("create").onclick = () => {
-    const name = document.getElementById("tripName").value.trim();
-    if (!name) { alert("Please enter a trip name."); return; }
+  const create = () => {
+    const name = nameEl.value.trim();
+    if (!name) { nameEl.focus(); return; }
     const trip = {
       id: uid(),
       name,
-      bagNames: [
-        document.getElementById("bag0").value.trim() || "Bag 1",
-        document.getElementById("bag1").value.trim() || "Bag 2",
-        document.getElementById("bag2").value.trim() || "Bag 3",
-        document.getElementById("bag3").value.trim() || "Bag 4",
-      ],
+      bagNames: ["Carry-on", "Checked bag"],
       items: [],
     };
     state.trips.push(trip);
     state.activeTab = trip.id;
     save(); closeModal(); render();
   };
+  document.getElementById("create").onclick = create;
+  nameEl.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); create(); }
+  });
 }
 
 function openBatchAddModal() {
   openModal(`
     <h3>Batch add to master</h3>
-    <p style="margin:0 0 8px; color:var(--text-muted); font-size:13px;">
+    <p class="modal-note">
       One item per line. Optionally add a quantity after a comma or "x":
       <br/><code>Socks, 5</code> &nbsp; or &nbsp; <code>Socks x5</code>
     </p>
@@ -776,11 +1012,9 @@ Underwear x7"></textarea>
     let added = 0;
     lines.forEach(line => {
       let name = line, qty = 1;
-      // try "name, qty"
       let m = line.match(/^(.*?)[,;\t]\s*(\d+)\s*$/);
       if (m) { name = m[1].trim(); qty = parseInt(m[2], 10) || 1; }
       else {
-        // try "name x5" or "name × 5"
         m = line.match(/^(.*?)\s*[x×]\s*(\d+)\s*$/i);
         if (m) { name = m[1].trim(); qty = parseInt(m[2], 10) || 1; }
       }
@@ -793,25 +1027,25 @@ Underwear x7"></textarea>
   };
 }
 
-function openPickFromMasterModal(trip, defaultBag = 0) {
+/* Items picked from the master list land in Unpacked — bags come later, while packing. */
+function openPickFromMasterModal(trip) {
   if (state.master.length === 0) {
     alert("Your master list is empty. Add items there first.");
     return;
   }
   openModal(`
-    <h3>Add from master to ${escapeHtml(trip.name)}</h3>
-    <label>Place into bag</label>
-    <select class="bag-select" id="bagSel">
-      ${trip.bagNames.map((n,i) => `<option value="${i}" ${i===defaultBag?"selected":""}>${escapeHtml(n)}</option>`).join("")}
-    </select>
+    <h3>Add from master to “${escapeHtml(trip.name)}”</h3>
+    <p class="modal-note">Selected items go into Unpacked. Items already in this trip are dimmed.</p>
     <ul class="pick-list" id="pickList">
-      ${state.master.map(m => `
-        <li>
-          <input type="checkbox" class="pick-check" data-id="${m.id}" />
+      ${state.master.map(m => {
+        const already = trip.items.some(x => x.masterId === m.id);
+        return `
+        <li class="${already ? "already" : ""}">
+          <input type="checkbox" class="pick-check" data-id="${m.id}" ${already ? "disabled" : ""} />
           <div class="pick-name">${escapeHtml(m.name)}</div>
-          <div class="pick-meta">${m.qty && m.qty > 1 ? "×"+m.qty : ""}</div>
-        </li>
-      `).join("")}
+          <div class="pick-meta">${already ? "added" : (m.qty && m.qty > 1 ? "×" + m.qty : "")}</div>
+        </li>`;
+      }).join("")}
     </ul>
     <div class="modal-actions">
       <button class="btn" id="cancel">Cancel</button>
@@ -821,62 +1055,19 @@ function openPickFromMasterModal(trip, defaultBag = 0) {
   `);
   document.getElementById("cancel").onclick = closeModal;
   document.getElementById("selectAll").onclick = () => {
-    document.querySelectorAll("#pickList .pick-check").forEach(c => c.checked = true);
+    document.querySelectorAll("#pickList .pick-check:not(:disabled)").forEach(c => c.checked = true);
   };
   document.getElementById("addSel").onclick = () => {
-    const bag = parseInt(document.getElementById("bagSel").value, 10) || 0;
     const ids = Array.from(document.querySelectorAll("#pickList .pick-check:checked")).map(c => c.dataset.id);
     if (ids.length === 0) { closeModal(); return; }
-    let added = 0;
     ids.forEach(mid => {
       const m = state.master.find(x => x.id === mid);
       if (!m) return;
-      // skip duplicates already in this trip from same master id
       if (trip.items.some(x => x.masterId === mid)) return;
       trip.items.push({
-        id: uid(), masterId: mid, name: m.name, qty: m.qty || 1, bag, packed: false
+        id: uid(), masterId: mid, name: m.name, qty: m.qty || 1, bag: null, packed: false
       });
-      added++;
     });
-    save(); closeModal(); render();
-    if (added === 0) alert("Those items are already in this trip.");
-  };
-}
-
-function openQuickAddTripItemModal(trip) {
-  openModal(`
-    <h3>Add a one-off item to ${escapeHtml(trip.name)}</h3>
-    <p style="margin:0 0 8px; color:var(--text-muted); font-size:13px;">
-      For trip-only items not in your master list.
-    </p>
-    <label>Name</label>
-    <input type="text" id="qaName" />
-    <label>Quantity</label>
-    <input type="text" inputmode="numeric" id="qaQty" value="1" />
-    <label>Bag</label>
-    <select class="bag-select" id="qaBag">
-      ${trip.bagNames.map((n,i) => `<option value="${i}">${escapeHtml(n)}</option>`).join("")}
-    </select>
-    <label style="margin-top:10px"><input type="checkbox" id="qaAlsoMaster" /> Also add to master list</label>
-    <div class="modal-actions">
-      <button class="btn" id="cancel">Cancel</button>
-      <button class="btn btn-primary" id="add">Add</button>
-    </div>
-  `);
-  document.getElementById("qaName").focus();
-  document.getElementById("cancel").onclick = closeModal;
-  document.getElementById("add").onclick = () => {
-    const name = document.getElementById("qaName").value.trim();
-    if (!name) return;
-    const qty = parseInt(document.getElementById("qaQty").value, 10) || 1;
-    const bag = parseInt(document.getElementById("qaBag").value, 10) || 0;
-    let masterId = null;
-    if (document.getElementById("qaAlsoMaster").checked) {
-      const m = { id: uid(), name, qty };
-      state.master.push(m);
-      masterId = m.id;
-    }
-    trip.items.push({ id: uid(), masterId, name, qty, bag, packed: false });
     save(); closeModal(); render();
   };
 }
@@ -912,11 +1103,6 @@ document.getElementById("settingsBtn").onclick = () => {
   };
 };
 
-/* ---------- Toolbar shortcuts ---------- */
-document.getElementById("exportJsonBtn").onclick = exportJson;
-document.getElementById("importJsonBtn").onclick = () => document.getElementById("fileInput").click();
-document.getElementById("exportXlsxBtn").onclick = exportXlsx;
-
 document.getElementById("fileInput").addEventListener("change", e => {
   const file = e.target.files[0];
   if (!file) return;
@@ -928,6 +1114,7 @@ document.getElementById("fileInput").addEventListener("change", e => {
       if (!confirm("This will REPLACE all data on this device with the contents of the backup. Continue?")) {
         e.target.value = ""; return;
       }
+      migrate(data);
       state = data;
       if (!state.activeTab) state.activeTab = "master";
       save(); render();
@@ -959,24 +1146,21 @@ function exportXlsx() {
   }
   const wb = XLSX.utils.book_new();
 
-  // Master sheet
   const masterRows = [["Item", "Quantity"]];
   state.master.forEach(m => masterRows.push([m.name, m.qty || 1]));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(masterRows), "Master");
 
-  // One sheet per trip
   state.trips.forEach(trip => {
-    ensureBagNames(trip);
-    const rows = [["Bag", "Item", "Quantity", "Packed"]];
+    const rows = [["Section", "Item", "Quantity", "Packed"]];
+    const unpacked = trip.items.filter(i => !i.packed);
+    unpacked.forEach(it => rows.push(["Unpacked", it.name, it.qty || 1, "No"]));
     for (let b = 0; b < trip.bagNames.length; b++) {
-      const bagItems = trip.items.filter(i => i.bag === b);
-      bagItems.forEach(it => {
-        rows.push([trip.bagNames[b], it.name, it.qty || 1, it.packed ? "Yes" : "No"]);
-      });
-      if (bagItems.length === 0) {
-        rows.push([trip.bagNames[b], "(empty)", "", ""]);
-      }
+      const bagItems = trip.items.filter(i => i.packed && i.bag === b);
+      bagItems.forEach(it => rows.push([trip.bagNames[b], it.name, it.qty || 1, "Yes"]));
+      if (bagItems.length === 0) rows.push([trip.bagNames[b], "(empty)", "", ""]);
     }
+    trip.items.filter(i => i.packed && typeof i.bag !== "number")
+      .forEach(it => rows.push(["Packed (no bag)", it.name, it.qty || 1, "Yes"]));
     const sheetName = sanitizeSheetName(trip.name);
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), sheetName);
   });
@@ -1001,9 +1185,6 @@ function escapeAttr(s) { return escapeHtml(s); }
 
 /* ---------- Boot ---------- */
 render();
-
-/* Register service worker if you ever add one (optional) */
-// if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
