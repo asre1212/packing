@@ -484,6 +484,7 @@ function migrate(data) {
 function save() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    window.backup?.capture();
   } catch (e) {
     alert("Couldn't save data: " + e.message);
   }
@@ -1076,6 +1077,7 @@ function openPickFromMasterModal(trip) {
 document.getElementById("settingsBtn").onclick = () => {
   openModal(`
     <h3>Backup &amp; settings</h3>
+    <button type="button" class="btn" id="auto-backup-open" onclick="window.backup?.open()">Auto Backup</button>
     <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
       <button class="btn" id="sExport">Export backup (.json)</button>
       <button class="btn" id="sImport">Import backup (.json)</button>
@@ -1185,6 +1187,10 @@ function escapeAttr(s) { return escapeHtml(s); }
 
 /* ---------- Boot ---------- */
 render();
+</script>
+<script src="./auto-backup.js"></script>
+<script>
+window.backup = TrackerBackup.setup({id: 'packing', validate: x => x && Array.isArray(x.master) && Array.isArray(x.trips) && x.master.every(i => i && typeof i.id === 'string' && /^[a-z0-9_-]{1,160}$/i.test(i.id) && typeof i.name === 'string' && Number.isFinite(i.qty)) && x.trips.every(t => t && typeof t.id === 'string' && /^[a-z0-9_-]{1,160}$/i.test(t.id) && typeof t.name === 'string' && Array.isArray(t.items) && Array.isArray(t.bagNames) && t.bagNames.every(v=>typeof v==='string') && t.items.every(i=>i && typeof i.id==='string' && /^[a-z0-9_-]{1,160}$/i.test(i.id) && typeof i.name==='string' && Number.isFinite(i.qty))), read: () => JSON.parse(localStorage.getItem('pack.app.v1') || 'null'), write: payload => localStorage.setItem('pack.app.v1', JSON.stringify(payload))});
 </script>
 </body>
 </html>
